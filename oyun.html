@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Kutsal Diyar</title>
+<style>html,body,#canvas{margin:0;padding:0;border:0}body{background:#6b6480;overflow:hidden;touch-action:none}#canvas{display:block;outline:none}</style></head>
+<body><canvas id="canvas"></canvas><script src="kd07.js"></script><script>
+// Oyunda spot/alan ışığı, sis ve ışık haritası yok: shader'lardan çıkarınca Windows'ta (D3D11) ilk açılış çok kısalır
+if (window.WebGL2RenderingContext) { const p = WebGL2RenderingContext.prototype, f = p.shaderSource; p.shaderSource = function (o, t) { if (t.includes('MAX_FORWARD_LIGHTS')) t = t.replace(/^(#version[^\n]*\n)/, '$1' + ['LIGHT_SPOT', 'LIGHT_AREA', 'LIGHTMAP', 'FOG'].map(x => '#ifndef DISABLE_' + x + '\n#define DISABLE_' + x + '\n#endif\n').join('')); return f.call(this, o, t); }; }
+// Oyun çerçevesi: ilerlemeyi dış sayfaya bildirir
+const C = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"kd07","experimentalVK":false,"fileSizes":{"kd07.pck":4939100,"kd07.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}, P = (t, v) => parent.postMessage({ kd: t, v }, location.origin);
+if (/^(localhost|127\.)/.test(location.hostname)) { const a = new URLSearchParams(location.search).get('a'); if (a) C.args = ['--', ...a.split(' ')]; }
+const miss = Engine.getMissingFeatures({ threads: false });
+if (miss.length) P('hata', 'webgl');
+else new Engine(C).startGame({ onProgress: (a, b) => P('yuk', b > 0 ? a / b : 0) }).then(() => P('hazir'), e => { console.error(e); P('hata', String(e)); });
+const vis = h => { try { window.kdVis && window.kdVis(h ? 1 : 0); } catch (e) { } };
+document.addEventListener('visibilitychange', () => vis(document.hidden)); addEventListener('pagehide', () => vis(true));
+</script></body></html>
+
